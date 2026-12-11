@@ -1,0 +1,666 @@
+<Window x:Class="Lines_to_Wires_Converter.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Smart Wire Creator"
+        Width="1050" Height="780"
+        MinWidth="1050" MinHeight="780"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanMinimize"
+        Background="#f5f6f8"
+        FontFamily="Segoe UI"
+        Icon="/Lines_to_Wires_Converter;component/Resources/Icons/RibbonIcon16.png">
+
+    <Window.Resources>
+        <!-- Primary blue button style -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#0f66d7"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="28,9"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#0b5ecf"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#094db3"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Background" Value="#9ca3af"/>
+                                <Setter TargetName="border" Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary/outline button style -->
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#374151"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="24,9"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#d1d5db"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#f9fafb"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#f3f4f6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Clean ComboBox item style -->
+        <Style x:Key="CleanComboBox" TargetType="ComboBox">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#d1d5db"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+
+        <!-- Section header text style -->
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#4b5563"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Base Validation Indicator Style -->
+        <Style x:Key="ValidationIndicator" TargetType="TextBlock">
+            <Setter Property="Text" Value="✓"/>
+            <Setter Property="Foreground" Value="#10b981"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Width" Value="14"/>
+        </Style>
+
+        <!-- Specific Validation Styles -->
+        <Style x:Key="ValApartment" TargetType="TextBlock" BasedOn="{StaticResource ValidationIndicator}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsApartmentDetected}" Value="False">
+                    <Setter Property="Text" Value="✗"/>
+                    <Setter Property="Foreground" Value="#ef4444"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ValDb" TargetType="TextBlock" BasedOn="{StaticResource ValidationIndicator}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsDbFound}" Value="False">
+                    <Setter Property="Text" Value="✗"/>
+                    <Setter Property="Foreground" Value="#ef4444"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ValFixtures" TargetType="TextBlock" BasedOn="{StaticResource ValidationIndicator}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsFixturesFound}" Value="False">
+                    <Setter Property="Text" Value="✗"/>
+                    <Setter Property="Foreground" Value="#ef4444"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ValElecSystem" TargetType="TextBlock" BasedOn="{StaticResource ValidationIndicator}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsElectricalSystemCreated}" Value="False">
+                    <Setter Property="Text" Value="✗"/>
+                    <Setter Property="Foreground" Value="#ef4444"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ValWirePath" TargetType="TextBlock" BasedOn="{StaticResource ValidationIndicator}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsWirePathGenerated}" Value="False">
+                    <Setter Property="Text" Value="✗"/>
+                    <Setter Property="Foreground" Value="#ef4444"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ValReady" TargetType="TextBlock" BasedOn="{StaticResource ValidationIndicator}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsReadyToCreate}" Value="False">
+                    <Setter Property="Text" Value="✗"/>
+                    <Setter Property="Foreground" Value="#ef4444"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Header -->
+            <RowDefinition Height="Auto"/>
+            <!-- Stat cards -->
+            <RowDefinition Height="*"/>
+            <!-- Main content (columns) -->
+            <RowDefinition Height="Auto"/>
+            <!-- Actions bar -->
+        </Grid.RowDefinitions>
+
+        <!-- ════════════════════════════════════════════════════════════
+             ROW 0: HEADER
+             ════════════════════════════════════════════════════════════ -->
+        <Border Grid.Row="0" BorderBrush="#d1d5db" BorderThickness="0,0,0,1" Padding="24,16" Background="White">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="⚡" FontSize="20" Foreground="#eab308" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Smart Wire Creator" FontSize="18" FontWeight="Bold" Foreground="#111827" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Text="Automatically creates powered wires from detail curves by analyzing boundaries, panels, and fixture electrical connectors."
+                               FontSize="12.5" Foreground="#4b5563" Margin="0,4,0,0" TextWrapping="Wrap" MaxWidth="700" HorizontalAlignment="Left"/>
+                </StackPanel>
+                <Border Grid.Column="1" VerticalAlignment="Center" Background="#f3f4f6" BorderBrush="#d1d5db" BorderThickness="1" CornerRadius="4" Padding="10,6">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Active View:" FontSize="12" FontWeight="Medium" Foreground="#475569" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding ActiveViewName}" FontSize="12" FontWeight="Bold" Foreground="#1e293b"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ════════════════════════════════════════════════════════════
+             ROW 1: STATS CARDS
+             ════════════════════════════════════════════════════════════ -->
+        <Border Grid.Row="1" Padding="24,16,24,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Card 1: Apartment -->
+                <Border Grid.Column="0" Background="White" BorderBrush="#d1d5db" BorderThickness="1" CornerRadius="4" Padding="14,10" Margin="0,0,8,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="4" Background="#eff6ff" VerticalAlignment="Center" Margin="0,0,10,0">
+                            <TextBlock Text="🏠" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding DetectedApartmentName}" FontSize="15" FontWeight="Bold" Foreground="#111827"/>
+                            <TextBlock Text="Detected Apartment" FontSize="11" Foreground="#6b7280"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Card 2: DB -->
+                <Border Grid.Column="1" Background="White" BorderBrush="#d1d5db" BorderThickness="1" CornerRadius="4" Padding="14,10" Margin="8,0,8,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="4" Background="#ecfdf5" VerticalAlignment="Center" Margin="0,0,10,0">
+                            <TextBlock Text="🏢" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding DbCount}" FontSize="15" FontWeight="Bold" Foreground="#111827"/>
+                                <TextBlock Text=" DB Found" FontSize="15" FontWeight="Bold" Foreground="#111827"/>
+                            </StackPanel>
+                            <TextBlock Text="Distribution Boards" FontSize="11" Foreground="#6b7280"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Card 3: Fixtures -->
+                <Border Grid.Column="2" Background="White" BorderBrush="#d1d5db" BorderThickness="1" CornerRadius="4" Padding="14,10" Margin="8,0,8,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="4" Background="#f5f3ff" VerticalAlignment="Center" Margin="0,0,10,0">
+                            <TextBlock Text="💡" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding FixturesFound}" FontSize="15" FontWeight="Bold" Foreground="#111827"/>
+                                <TextBlock Text=" Fixtures" FontSize="15" FontWeight="Bold" Foreground="#111827"/>
+                            </StackPanel>
+                            <TextBlock Text="With Power Connectors" FontSize="11" Foreground="#6b7280"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Card 4: Detail Lines -->
+                <Border Grid.Column="3" Background="White" BorderBrush="#d1d5db" BorderThickness="1" CornerRadius="4" Padding="14,10" Margin="8,0,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="4" Background="#fffbeb" VerticalAlignment="Center" Margin="0,0,10,0">
+                            <TextBlock Text="📏" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding DetailLineCount}" FontSize="15" FontWeight="Bold" Foreground="#111827"/>
+                                <TextBlock Text=" Curves" FontSize="15" FontWeight="Bold" Foreground="#111827"/>
+                            </StackPanel>
+                            <TextBlock Text="Detail Lines Detected" FontSize="11" Foreground="#6b7280"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ════════════════════════════════════════════════════════════
+             ROW 2: MAIN CONTENT (Columns: Left checklist + flowchart, Right Mapping)
+             ════════════════════════════════════════════════════════════ -->
+        <Grid Grid.Row="2" Margin="24,8,24,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT PANEL: WORKFLOW, VALIDATION, SUMMARY -->
+            <Border Grid.Column="0" BorderBrush="#d1d5db" BorderThickness="0,0,1,0" Padding="0,0,20,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <!-- WIRING TYPE SELECTOR -->
+                        <Border Background="White" BorderBrush="#d1d5db" BorderThickness="1" CornerRadius="4" Padding="12,12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="WIRING TYPE" Style="{StaticResource SectionHeader}" Margin="0,0,0,10"/>
+
+                                <RadioButton GroupName="WiringTypeGroup" Margin="0,0,0,8"
+                                             IsChecked="{Binding IsArcWiringSelected}">
+                                    <StackPanel Margin="6,0,0,0">
+                                        <TextBlock Text="Arc" FontWeight="SemiBold" FontSize="12"/>
+                                        <TextBlock Text="Smooth curved bend (rounded, like your Step-2 sketch)"
+                                                   FontSize="11" Foreground="#6b7280" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <RadioButton GroupName="WiringTypeGroup" Margin="0,0,0,8"
+                                             IsChecked="{Binding IsChamferWiringSelected}">
+                                    <StackPanel Margin="6,0,0,0">
+                                        <TextBlock Text="Chamfer" FontWeight="SemiBold" FontSize="12"/>
+                                        <TextBlock Text="Sharp, straight-line V/angled bend"
+                                                   FontSize="11" Foreground="#6b7280" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <RadioButton GroupName="WiringTypeGroup"
+                                             IsChecked="{Binding IsSplineWiringSelected}">
+                                    <StackPanel Margin="6,0,0,0">
+                                        <TextBlock Text="Spline" FontWeight="SemiBold" FontSize="12"/>
+                                        <TextBlock Text="Smooth continuous curve through multiple points"
+                                                   FontSize="11" Foreground="#6b7280" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </RadioButton>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- CONNECTION SETTINGS -->
+                        <Border Background="White" BorderBrush="#d1d5db" BorderThickness="1" CornerRadius="4" Padding="12,12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="CONNECTION SETTINGS" Style="{StaticResource SectionHeader}" Margin="0,0,0,10"/>
+
+                                <CheckBox IsChecked="{Binding AutoConnectToDevices}" Margin="0,0,0,8">
+                                    <StackPanel Margin="6,0,0,0">
+                                        <TextBlock Text="Auto Connect to Devices" FontWeight="SemiBold" FontSize="12"/>
+                                        <TextBlock Text="Master switch. Off = wires are drawn as pure CAD geometry, no connector or center-point snapping at all."
+                                                   FontSize="11" Foreground="#6b7280" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </CheckBox>
+
+                                <!-- Sub-options, indented to show they only apply when Auto Connect is on -->
+                                <StackPanel Margin="22,0,0,0" IsEnabled="{Binding AutoConnectToDevices}">
+                                    <CheckBox IsChecked="{Binding UseDeviceConnectorPreferred}" Margin="0,0,0,8">
+                                        <StackPanel Margin="6,0,0,0">
+                                            <TextBlock Text="Use Device Connector (Preferred)" FontWeight="SemiBold" FontSize="12"/>
+                                            <TextBlock Text="Tries the device's real electrical connector first. Only this option produces a wire Revit treats as truly connected."
+                                                       FontSize="11" Foreground="#6b7280" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </CheckBox>
+
+                                    <CheckBox IsChecked="{Binding UseFamilyCenterPointFallback}">
+                                        <StackPanel Margin="6,0,0,0">
+                                            <TextBlock Text="Use Family Center Point" FontWeight="SemiBold" FontSize="12"/>
+                                            <TextBlock Text="Fallback only, used when no connector is found. Snaps the wire onto the device visually, but this is geometry only — not an electrical connection. Off by default."
+                                                       FontSize="11" Foreground="#6b7280" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- WORKFLOW STEPS -->
+                        <Border Background="White" BorderBrush="#d1d5db" BorderThickness="1" CornerRadius="4" Padding="12,12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="WORKFLOW STEPS" Style="{StaticResource SectionHeader}" Margin="0,0,0,10"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Stepper line connecting items -->
+                                    <Line Grid.Column="0" X1="8" Y1="8" X2="8" Y2="190" Stroke="#cbd5e1" StrokeThickness="1.5" VerticalAlignment="Top"/>
+
+                                    <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                        <!-- Step 1 -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <Ellipse Width="7" Height="7" Fill="#0f66d7" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Active View" FontSize="11.5" FontWeight="SemiBold" Foreground="#374151"/>
+                                        </StackPanel>
+                                        <!-- Step 2 -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <Ellipse Width="7" Height="7" Fill="#0f66d7" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Detect Apartment" FontSize="11.5" FontWeight="SemiBold" Foreground="#374151"/>
+                                        </StackPanel>
+                                        <!-- Step 3 -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <Ellipse Width="7" Height="7" Fill="#0f66d7" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Find DB Inside Apartment" FontSize="11.5" FontWeight="SemiBold" Foreground="#374151"/>
+                                        </StackPanel>
+                                        <!-- Step 4 -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <Ellipse Width="7" Height="7" Fill="#0f66d7" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Find Fixtures Inside Apartment" FontSize="11.5" FontWeight="SemiBold" Foreground="#374151"/>
+                                        </StackPanel>
+                                        <!-- Step 5 -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <Ellipse Width="7" Height="7" Fill="#0f66d7" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Collect Detail Curves" FontSize="11.5" FontWeight="SemiBold" Foreground="#374151"/>
+                                        </StackPanel>
+                                        <!-- Step 6 -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <Ellipse Width="7" Height="7" Fill="#0f66d7" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Extract Line Styles" FontSize="11.5" FontWeight="SemiBold" Foreground="#374151"/>
+                                        </StackPanel>
+                                        <!-- Step 7 -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <Ellipse Width="7" Height="7" Fill="#0f66d7" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Map Wire Types" FontSize="11.5" FontWeight="SemiBold" Foreground="#374151"/>
+                                        </StackPanel>
+                                        <!-- Step 8 -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <Ellipse Width="7" Height="7" Fill="#0f66d7" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Create Wires" FontSize="11.5" FontWeight="SemiBold" Foreground="#374151"/>
+                                        </StackPanel>
+                                        <!-- Step 9 -->
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="7" Height="7" Fill="#0f66d7" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Assign Electrical System" FontSize="11.5" FontWeight="SemiBold" Foreground="#374151"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- VALIDATION STATUS -->
+                        <Border Background="White" BorderBrush="#d1d5db" BorderThickness="1" CornerRadius="4" Padding="12,12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="VALIDATION STATUS" Style="{StaticResource SectionHeader}" Margin="0,0,0,10"/>
+
+                                <!-- Item 1: Apartment Detected -->
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Style="{StaticResource ValApartment}"/>
+                                    <TextBlock Grid.Column="1" Text="Apartment Detected" FontSize="12" Foreground="#374151"/>
+                                </Grid>
+
+                                <!-- Item 2: Panelboard Found -->
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Style="{StaticResource ValDb}"/>
+                                    <TextBlock Grid.Column="1" Text="Panelboard Found" FontSize="12" Foreground="#374151"/>
+                                </Grid>
+
+                                <!-- Item 3: Fixture Connector Found -->
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Style="{StaticResource ValFixtures}"/>
+                                    <TextBlock Grid.Column="1" Text="Fixture Connector Found" FontSize="12" Foreground="#374151"/>
+                                </Grid>
+
+                                <!-- Item 4: Electrical System Created -->
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Style="{StaticResource ValElecSystem}"/>
+                                    <TextBlock Grid.Column="1" Text="Electrical System Created" FontSize="12" Foreground="#374151"/>
+                                </Grid>
+
+                                <!-- Item 5: Wire Path Generated -->
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Style="{StaticResource ValWirePath}"/>
+                                    <TextBlock Grid.Column="1" Text="Wire Path Generated" FontSize="12" Foreground="#374151"/>
+                                </Grid>
+
+                                <!-- Item 6: Ready To Create Wire -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Style="{StaticResource ValReady}"/>
+                                    <TextBlock Grid.Column="1" Text="Ready To Create Wire" FontSize="12" FontWeight="SemiBold" Foreground="#374151"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- NETWORK PREVIEW REPORT -->
+                        <Border Background="White" BorderBrush="#d1d5db" BorderThickness="1" CornerRadius="4" Padding="12,12">
+                            <StackPanel>
+                                <TextBlock Text="NETWORK PREVIEW REPORT" Style="{StaticResource SectionHeader}" Margin="0,0,0,10"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="165"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Detected Networks -->
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Detected Networks:" FontSize="12" Foreground="#6b7280" Margin="0,0,0,5"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding DetectedNetworksCount}" FontSize="12.5" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,5"/>
+
+                                    <!-- Ready Networks -->
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Ready Networks:" FontSize="12" Foreground="#6b7280" Margin="0,0,0,5"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ReadyNetworksCount}" FontSize="12.5" FontWeight="SemiBold" Foreground="#10b981" Margin="0,0,0,5"/>
+
+                                    <!-- Skipped Networks -->
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Skipped Networks:" FontSize="12" Foreground="#6b7280" Margin="0,0,0,5"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SkippedNetworksCount}" FontSize="12.5" FontWeight="SemiBold" Foreground="#ef4444" Margin="0,0,0,5"/>
+
+                                    <!-- Fixtures Connected -->
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Fixtures Connected:" FontSize="12" Foreground="#6b7280" Margin="0,0,0,5"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding FixturesConnectedCount}" FontSize="12.5" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,5"/>
+
+                                    <!-- Wires To Create -->
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Wires To Create:" FontSize="12" Foreground="#6b7280"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding WiresToCreate}" FontSize="12.5" FontWeight="Bold" Foreground="#0f66d7"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- RIGHT PANEL: SMART MAPPING -->
+            <Border Grid.Column="1" Padding="20,0,0,0">
+                <DockPanel>
+                    <!-- Section Header -->
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
+                        <TextBlock Text="⚙️" FontSize="16" Foreground="#4b5563" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="LINE STYLE TO WIRE TYPE MAPPING" Style="{StaticResource SectionHeader}"/>
+                    </StackPanel>
+
+                    <!-- Mapping grid headers -->
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="70"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="200"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.ColumnSpan="4" BorderBrush="#d1d5db" BorderThickness="0,0,0,1" Padding="0,0,0,8"/>
+                        <TextBlock Grid.Column="0" Text="Preview" FontWeight="SemiBold" FontSize="12" Foreground="#6b7280" Margin="8,0,0,0"/>
+                        <TextBlock Grid.Column="1" Text="Line Style" FontWeight="SemiBold" FontSize="12" Foreground="#6b7280"/>
+                        <TextBlock Grid.Column="2" Text="Count" FontWeight="SemiBold" FontSize="12" Foreground="#6b7280" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="Wire Type" FontWeight="SemiBold" FontSize="12" Foreground="#6b7280"/>
+                    </Grid>
+
+                    <!-- Scrollable mapping list -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <Grid>
+                            <ItemsControl ItemsSource="{Binding LineStyleMappings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#e5e7eb" BorderThickness="0,0,0,1" Padding="0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="70"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="80"/>
+                                                    <ColumnDefinition Width="200"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- Preview -->
+                                                <Canvas Grid.Column="0" Width="44" Height="8" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                    <Line x:Name="linePreview" X1="0" Y1="4" X2="44" Y2="4"
+                                                          Stroke="{Binding LineColor}" StrokeThickness="2.5"/>
+                                                </Canvas>
+
+                                                <!-- Line Style Name -->
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" Foreground="#374151" VerticalAlignment="Center"/>
+
+                                                <!-- Count -->
+                                                <TextBlock Grid.Column="2" Text="{Binding LineCount}" FontSize="12.5" FontWeight="SemiBold" Foreground="#374151" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                                                <!-- Wire Type Selection -->
+                                                <ComboBox Grid.Column="3" Style="{StaticResource CleanComboBox}"
+                                                          ItemsSource="{Binding DataContext.AvailableWireTypes, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                          SelectedItem="{Binding SelectedWireType}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsDashed}" Value="True">
+                                                <Setter TargetName="linePreview" Property="StrokeDashArray" Value="3 2"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Placeholder when no line styles are detected -->
+                            <TextBlock Text="No detail lines found in the active view."
+                                       FontSize="13" Foreground="#9ca3af" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40,0,0" FontStyle="Italic">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding LineStyleMappings.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- ════════════════════════════════════════════════════════════
+             ROW 3: ACTIONS BAR
+             ════════════════════════════════════════════════════════════ -->
+        <Border Grid.Row="3" Padding="24,12" Background="White" BorderBrush="#d1d5db" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Close button on the left -->
+                <Button Grid.Column="0" Style="{StaticResource SecondaryButton}" Content="Close" Command="{Binding CloseCommand}"/>
+
+                <!-- Action buttons on the right -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh Active View" Command="{Binding RefreshCommand}" Margin="0,0,10,0"/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="Preview Networks" Command="{Binding PreviewNetworksCommand}" Margin="0,0,10,0"/>
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding ConvertCommand}"
+                            IsEnabled="{Binding IsReadyToCreate}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⚡" FontSize="13" FontWeight="Bold" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Convert Wires" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

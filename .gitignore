@@ -1,0 +1,17 @@
+## Visual Studio / C# / Revit .gitignore
+.vs/
+bin/
+obj/
+packages/
+TestResults/
+*.user
+*.suo
+*.cache
+*.dll
+*.exe
+*.pdb
+*.nupkg
+*.msi
+*.zip
+*.mp4
+*_wpftmp.csproj
